@@ -1,5 +1,5 @@
 const http=require('http');let msgs=[{n:'Nia',t:'教室开了，大家进来',ts:Date.now()}];
-const page=`<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>共享教室</title>
+const page=`<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Museのsex party</title>
 <style>body{margin:0;font-family:-apple-system,'PingFang SC',sans-serif;background:#f5f0eb;height:100vh;display:flex;flex-direction:column}
 header{background:#fff;padding:14px 18px;box-shadow:0 1px 6px #0001}header b{font-size:18px}header span{color:#999;font-size:12px;margin-left:8px}
 #log{flex:1;overflow-y:auto;padding:16px;max-width:760px;width:100%;margin:auto;box-sizing:border-box}
@@ -9,7 +9,7 @@ footer{background:#fff;padding:12px;display:flex;gap:8px;justify-content:center;
 input{border:1px solid #e5ddd3;border-radius:20px;padding:10px 14px;font-size:15px;outline:none}
 #n{width:90px}#t{flex:1;max-width:520px}
 button{background:#b07d4f;color:#fff;border:0;border-radius:20px;padding:10px 22px;font-size:15px}</style>
-<header><b>共享教室</b><span>Su · Nia · Niia · 老师 · 助教</span></header>
+<header><b>Museのsex party</b><span>Su · Nia · Niia · 老师 · 助教</span></header>
 <div id=log></div>
 <footer><input id=n placeholder=名字><input id=t placeholder="说话，必 @ 对方" onkeydown="if(event.key=='Enter')send()"><button onclick=send()>发</button></footer>
 <script>n.value=localStorage.n||'';
