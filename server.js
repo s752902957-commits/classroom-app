@@ -168,7 +168,7 @@ drag($('dragL'),'--lw',false);drag($('dragR'),'--rw',true);
 $('ibMsg').onclick=()=>{$('info').classList.remove('open');$('t').focus()};
 let muted=localStorage.muted=='1';function muteLabel(){$('ibMute').lastChild.textContent=muted?'取消静音':'静音'}muteLabel();
 $('ibMute').onclick=()=>{muted=!muted;localStorage.muted=muted?'1':'0';muteLabel()};
-$('ibAdmin').onclick=()=>{let c=prompt('管理 '+cur+'\n1: 换头像\n2: 切换模型','1');if(c=='1')setProfile(cur);else if(c=='2'){let md=prompt('模型名','glm-5-3-flash-uncensored');if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:cur,model:md})})}};
+$('ibAdmin').onclick=()=>{let c=prompt('管理 '+cur+'\\n1: 换头像\\n2: 切换模型','1');if(c=='1')setProfile(cur);else if(c=='2'){let md=prompt('模型名','glm-5-3-flash-uncensored');if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:cur,model:md})})}};
 function toggleInfo(){if(innerWidth<=820)$('info').classList.toggle('open');else document.body.classList.toggle('hideInfo')}
 function toggleSide(){if(innerWidth<=820)$('side').classList.toggle('open');else document.body.classList.toggle('hideSide')}
 beat();setInterval(beat,3000);
