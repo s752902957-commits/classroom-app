@@ -115,13 +115,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const avHTML=(n,cls='')=>'<div class="av '+cls+'" data-n="'+esc(n)+'">'+(state.profiles[n]?'<img src="'+state.profiles[n]+'">':esc((n=='群'?'M':n.slice(0,1)).toUpperCase()))+(state.online.includes(n)?'<span class=dot></span>':'')+'</div>';
 const fmt=ts=>new Date(ts).toLocaleString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
 const fmtD=ts=>new Date(ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-function lastMsg(n){let m=[...state.msgs].reverse().find(x=>n=='群'?true:(x.n==n||x.t.includes('@'+n)));return m}
+function lastMsg(n){let pair=[ME,n].sort().join('|');return [...state.msgs].reverse().find(x=>n=='群'?(!x.room||x.room=='群'):x.room==pair)}
 function render(){
  let names=['群',...state.seen.filter(x=>x!=ME)];
  $('plist').innerHTML=names.filter(n=>n=='群'||n.toLowerCase().includes($('search').value.toLowerCase())).map(n=>{
   let lm=lastMsg(n),disp=n=='群'?'Museのsex party':n,sub=lm?(lm.n==ME?'你: '+lm.t:lm.t):(state.online.includes(n)?'在线':'离线');
   return '<div class="chatItem'+(cur==n?' sel':'')+'" data-chat="'+esc(n)+'">'+avHTML(n,state.online.includes(n)||n=='群'?'':'off')+'<div class=ciMain><div class=ciName>'+esc(disp)+'</div><div class=ciSub>'+esc(sub)+'</div></div><div class=ciTime>'+(lm?fmt(lm.ts):'')+'</div></div>'}).join('');
- let list=cur=='群'?state.msgs:state.msgs.filter(m=>m.n==cur||m.n==ME&&m.t.includes('@'+cur)||m.t.includes('@'+ME)&&m.n==cur);
+ let pair=[ME,cur].sort().join('|');let list=cur=='群'?state.msgs.filter(m=>!m.room||m.room=='群'):state.msgs.filter(m=>m.room==pair);
  $('log').innerHTML=list.map(m=>'<div class="m'+(m.n==ME?' me':'')+'">'+avHTML(m.n,state.online.includes(m.n)?'':'off')+'<div class=bub>'+(m.n==ME?'':'<div class=mName data-n="'+esc(m.n)+'">'+esc(m.n)+'</div>')+esc(m.t).replace(/@([\\w\\u4e00-\\u9fa5]+)/g,'<span class=at>@$1</span>')+'<time>'+fmtD(m.ts)+'</time></div></div>').join('');
  $('log').scrollTop=$('log').scrollHeight;
  $('title').textContent=cur=='群'?'Museのsex party':cur;
@@ -148,9 +148,9 @@ function showAt(){
 $('t').addEventListener('input',showAt);
 $('atpop').addEventListener('click',e=>{let it=e.target.closest('[data-at]');if(!it)return;$('t').value=$('t').value.replace(/@([\w\u4e00-\u9fa5]*)$/,'@'+it.dataset.at+' ');$('atpop').style.display='none';$('t').focus()});
 document.addEventListener('click',e=>{if(!e.target.closest('#atpop')&&e.target.id!='t')$('atpop').style.display='none'});
-async function load(){try{state=await(await fetch('/api/state')).json();render()}catch(e){}}
+async function load(){try{state=await(await fetch('/api/state?me='+encodeURIComponent(ME))).json();render()}catch(e){}}
 async function beat(){try{await fetch('/api/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME})})}catch(e){}load()}
-async function send(){let v=$('t').value.trim();if(!v)return;if(cur!='群'&&!v.includes('@'+cur))v='@'+cur+' '+v;await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME,t:v})});$('t').value='';load()}
+async function send(){let v=$('t').value.trim();if(!v)return;if(cur!='群'&&!v.includes('@'+cur))v='@'+cur+' '+v;await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME,t:v,room:cur=='群'?'群':[ME,cur].sort().join('|')})});$('t').value='';load()}
 function at(n){$('t').value+='@'+n+' ';$('t').focus()}
 function menu(n){let c=prompt(n+'\\n1: @Ta\\n2: 换头像\\n3: 切换模型','1');if(c=='1')at(n);else if(c=='2')setProfile(n);else if(c=='3'){let md=prompt('模型名','glm-5-3-flash-uncensored');if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n,model:md})})}}
 function setProfile(n){let i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=async()=>{let c=document.createElement('canvas');c.width=c.height=192;let x=c.getContext('2d');let s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,192,192);await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n,av:c.toDataURL('image/jpeg',.85)})});load()};img.src=r.result};r.readAsDataURL(i.files[0])};i.click()}
@@ -170,12 +170,12 @@ beat();setInterval(beat,3000);
 function body(req,cb){let b='';req.on('data',c=>b+=c);req.on('end',()=>{try{cb(JSON.parse(b))}catch(e){cb({})}})}
 function json(res,o){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(o))}
 http.createServer((req,res)=>{
- if(req.url=='/api/state'){let now=Date.now();json(res,{msgs:msgs.map(m=>({...m,av:profiles[m.n]||m.av})),online:Object.keys(online).filter(k=>now-online[k]<15000),seen:Object.keys(seen),profiles})}
+ if(req.url.startsWith('/api/state')){let me=new URL(req.url,'http://x').searchParams.get('me')||'';let now=Date.now();json(res,{msgs:msgs.filter(m=>!m.room||m.room=='群'||m.room.split('|').includes(me)).map(m=>({...m,av:profiles[m.n]||m.av})),online:Object.keys(online).filter(k=>now-online[k]<15000),seen:Object.keys(seen),profiles})}
  else if(req.url=='/api/model'&&req.method=='GET')json(res,models);
  else if(req.url=='/api/model')body(req,m=>{models[m.n]=m.model;res.end('ok')});
  else if(req.url=='/api/profile')body(req,m=>{profiles[m.n]=m.av;seen[m.n]=1;res.end('ok')});
  else if(req.url=='/api/online')body(req,m=>{if(m.n){online[m.n]=Date.now();seen[m.n]=1}let now=Date.now();json(res,Object.keys(online).filter(k=>now-online[k]<15000))});
- else if(req.url=='/api'&&req.method=='GET')json(res,msgs.map(m=>({...m,av:profiles[m.n]||m.av})));
+ else if(req.url.startsWith('/api')&&req.method=='GET'){let me=new URL(req.url,'http://x').searchParams.get('me')||'';json(res,msgs.filter(m=>!m.room||m.room=='群'||m.room.split('|').includes(me)).map(m=>({...m,av:profiles[m.n]||m.av})))}
  else if(req.url=='/api')body(req,m=>{if(m.n&&m.t){m.ts=Date.now();msgs.push(m);msgs=msgs.slice(-500);seen[m.n]=1;online[m.n]=Date.now()}res.end('ok')});
  else{res.setHeader('Content-Type','text/html;charset=utf-8');res.end(page)}
 }).listen(process.env.PORT||3000);
