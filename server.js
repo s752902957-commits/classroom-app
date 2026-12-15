@@ -35,7 +35,7 @@ header .sp{flex:1}
 .mName{font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;margin-bottom:2px}
 .m time{font-size:11px;color:var(--muted);float:right;margin:8px 0 0 12px}
 .at{color:var(--accent);font-weight:600}
-footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44px;align-items:center;justify-content:center;color:var(--text);flex:none}footer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
+footer .iconBtn svg{flex:none;stroke:var(--text)}footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44px;align-items:center;justify-content:center;color:var(--text);flex:none}footer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
 #t{flex:1;background:var(--panel2);border:0;border-radius:999px;padding:13px 18px;color:var(--text);outline:none;font-size:15px;min-width:0}
 #atpop{display:none;position:absolute;left:0;bottom:calc(100% + 10px);width:min(320px,86vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #0007;overflow:hidden;z-index:25}
 .atItem{display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer}
@@ -56,6 +56,7 @@ footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44p
 .mem{display:flex;gap:12px;align-items:center;padding:8px 20px;cursor:pointer}
 .mem .av{width:42px;height:42px;font-size:16px}
 .memSub{color:var(--muted);font-size:12.5px}
+#sheet{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);background:var(--panel);color:var(--text);border-radius:20px;box-shadow:0 24px 70px #0009;z-index:40;padding:20px}#sheet h3{margin:0 0 14px;font-size:17px}.sheetOpt{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;background:var(--panel2);margin:8px 0;cursor:pointer;font-size:15px}.sheetOpt:hover{filter:brightness(1.08)}#sheet input{width:100%;padding:13px 16px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--text);outline:none;font-size:15px}#sheet .btns{display:flex;gap:10px;margin-top:16px}#sheet .btns button{flex:1;padding:12px;border-radius:999px;border:0;cursor:pointer;font-size:15px}#sheetOk{background:var(--accent);color:#fff}#sheetCancel{background:var(--panel2);color:var(--text)}
 #hist{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,92vw);max-height:80vh;overflow:auto;background:var(--panel);color:var(--text);padding:20px;z-index:30;border-radius:18px;box-shadow:0 24px 70px #0009}
 #hist input{width:100%;padding:12px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line);outline:none}
 #infoToggle{display:flex}#burger,#sideBurger{display:none}@media(max-width:820px){#burger,#sideBurger{display:flex}}body.hideSide #side,body.hideSide #dragL{display:none}body.hideInfo #info,body.hideInfo #dragR{display:none}
@@ -101,6 +102,7 @@ footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44p
  <div id=members></div>
 </aside>
 </div>
+<div id=sheet></div>
 <div id=hist>
  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><b>聊天记录</b><button class=iconBtn onclick="hist.style.display='none'"><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <input id=q placeholder=搜索聊天记录>
@@ -152,7 +154,9 @@ async function load(){try{state=await(await fetch('/api/state?me='+encodeURIComp
 async function beat(){try{await fetch('/api/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME})})}catch(e){}load()}
 async function send(){let v=$('t').value.trim();if(!v)return;if(cur!='群'&&!v.includes('@'+cur))v='@'+cur+' '+v;await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME,t:v,room:cur=='群'?'群':[ME,cur].sort().join('|')})});$('t').value='';load()}
 function at(n){$('t').value+='@'+n+' ';$('t').focus()}
-function menu(n){let c=prompt(n+'\\n1: @Ta\\n2: 换头像\\n3: 切换模型','1');if(c=='1')at(n);else if(c=='2')setProfile(n);else if(c=='3'){let md=prompt('模型名','glm-5-3-flash-uncensored');if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n,model:md})})}}
+function sheet(title,opts){let sh=$('sheet');sh.innerHTML='<h3>'+esc(title)+'</h3>'+opts.map((o,i)=>'<div class=sheetOpt data-i="'+i+'">'+esc(o.label)+'</div>').join('')+'<div class=btns><button id=sheetCancel>取消</button></div>';sh.style.display='block';sh.querySelectorAll('.sheetOpt').forEach(el=>el.onclick=()=>{sh.style.display='none';opts[+el.dataset.i].fn()});$('sheetCancel').onclick=()=>sh.style.display='none'}
+function modelSheet(n){let sh=$('sheet');sh.innerHTML='<h3>切换模型 · '+esc(n)+'</h3><input id=modelIn value="glm-5-3-flash-uncensored"><div class=btns><button id=sheetCancel>取消</button><button id=sheetOk>确定</button></div>';sh.style.display='block';$('modelIn').focus();$('modelIn').select();$('sheetCancel').onclick=()=>sh.style.display='none';$('sheetOk').onclick=()=>{let md=$('modelIn').value.trim();sh.style.display='none';if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n,model:md})})}}
+function menu(n){sheet(n,[{label:'@'+n,fn:()=>at(n)},{label:'换头像',fn:()=>setProfile(n)},{label:'切换模型',fn:()=>modelSheet(n)}])}
 function setProfile(n){let i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=async()=>{let c=document.createElement('canvas');c.width=c.height=192;let x=c.getContext('2d');let s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,192,192);await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n,av:c.toDataURL('image/jpeg',.85)})});load()};img.src=r.result};r.readAsDataURL(i.files[0])};i.click()}
 function openHist(){$('hist').style.display='block';$('q').dispatchEvent(new Event('input'))}
 $('q').oninput=()=>{$('histlist').innerHTML=state.msgs.filter(m=>m.t.includes($('q').value)||m.n.includes($('q').value)).map(m=>'<p><b>'+esc(m.n)+'</b> <span style="color:var(--muted);font-size:12px">'+fmtD(m.ts)+'</span><br>'+esc(m.t)+'</p>').join('')};
@@ -168,7 +172,7 @@ drag($('dragL'),'--lw',false);drag($('dragR'),'--rw',true);
 $('ibMsg').onclick=()=>{$('info').classList.remove('open');$('t').focus()};
 let muted=localStorage.muted=='1';function muteLabel(){$('ibMute').lastChild.textContent=muted?'取消静音':'静音'}muteLabel();
 $('ibMute').onclick=()=>{muted=!muted;localStorage.muted=muted?'1':'0';muteLabel()};
-$('ibAdmin').onclick=()=>{let c=prompt('管理 '+cur+'\\n1: 换头像\\n2: 切换模型','1');if(c=='1')setProfile(cur);else if(c=='2'){let md=prompt('模型名','glm-5-3-flash-uncensored');if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:cur,model:md})})}};
+$('ibAdmin').onclick=()=>sheet('管理 '+cur,[{label:'换头像',fn:()=>setProfile(cur)},{label:'切换模型',fn:()=>modelSheet(cur)}]);
 function toggleInfo(){if(innerWidth<=820)$('info').classList.toggle('open');else document.body.classList.toggle('hideInfo')}
 function toggleSide(){if(innerWidth<=820)$('side').classList.toggle('open');else document.body.classList.toggle('hideSide')}
 beat();setInterval(beat,3000);
@@ -183,5 +187,6 @@ http.createServer((req,res)=>{
  else if(req.url=='/api/online')body(req,m=>{if(m.n){online[m.n]=Date.now();seen[m.n]=1}let now=Date.now();json(res,Object.keys(online).filter(k=>now-online[k]<15000))});
  else if(req.url.startsWith('/api')&&req.method=='GET'){let me=new URL(req.url,'http://x').searchParams.get('me')||'';json(res,msgs.filter(m=>!m.room||m.room=='群'||m.room.split('|').includes(me)).map(m=>({...m,av:profiles[m.n]||m.av})))}
  else if(req.url=='/api')body(req,m=>{if(m.n&&m.t){m.ts=Date.now();msgs.push(m);msgs=msgs.slice(-500);seen[m.n]=1;online[m.n]=Date.now()}res.end('ok')});
+ else if(req.url=='/api/restore')body(req,m=>{if(msgs.length<=2&&Array.isArray(m.msgs)&&m.msgs.length>msgs.length){msgs=m.msgs.slice(-500);msgs.forEach(x=>seen[x.n]=1)}res.end('ok')});
  else{res.setHeader('Content-Type','text/html;charset=utf-8');res.end(page)}
 }).listen(process.env.PORT||3000);
