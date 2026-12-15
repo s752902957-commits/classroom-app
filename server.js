@@ -35,7 +35,7 @@ header .sp{flex:1}
 .mName{font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;margin-bottom:2px}
 .m time{font-size:11px;color:var(--muted);float:right;margin:8px 0 0 12px}
 .at{color:var(--accent);font-weight:600}
-footer .iconBtn svg{flex:none;stroke:var(--text)}footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44px;align-items:center;justify-content:center;color:var(--text);flex:none}footer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
+.clockIcon{position:relative;width:20px;height:20px;border:2px solid var(--text);border-radius:50%;flex:none}.clockIcon::before{content:'';position:absolute;left:50%;top:3px;width:2px;height:7px;background:var(--text);transform:translateX(-50%)}.clockIcon::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:2px;background:var(--text)}footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44px;align-items:center;justify-content:center;color:var(--text);flex:none}footer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
 #t{flex:1;background:var(--panel2);border:0;border-radius:999px;padding:13px 18px;color:var(--text);outline:none;font-size:15px;min-width:0}
 #atpop{display:none;position:absolute;left:0;bottom:calc(100% + 10px);width:min(320px,86vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #0007;overflow:hidden;z-index:25}
 .atItem{display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer}
@@ -84,7 +84,7 @@ footer .iconBtn svg{flex:none;stroke:var(--text)}footer .iconBtn{background:var(
  </header>
  <div id=log></div>
  <footer>
-  <button class=iconBtn title=聊天记录 onclick="openHist()"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><circle cx=12 cy=12 r=9/><path d="M12 7v5l3 2"/></svg></button>
+  <button class=iconBtn title=聊天记录 onclick="openHist()"><span class=clockIcon></span></button>
   <div style="position:relative;flex:1;display:flex;min-width:0"><div id=atpop></div><input id=t placeholder="输入消息，必 @ 对方" autocomplete=off onkeydown="if(event.key=='Enter')send()"></div>
   <button id=send onclick=send()>发</button>
  </footer>
