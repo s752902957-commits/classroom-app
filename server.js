@@ -108,14 +108,14 @@ const ME=localStorage.n||'Su';localStorage.n=ME;
 let cur='群',state={msgs:[],online:[],seen:[],profiles:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const avHTML=(n,cls='')=>'<div class="av '+cls+'" data-n="'+esc(n)+'">'+(state.profiles[n]?'<img src="'+state.profiles[n]+'">':esc(n.slice(0,1).toUpperCase()))+(state.online.includes(n)?'<span class=dot></span>':'')+'</div>';
+const avHTML=(n,cls='')=>'<div class="av '+cls+'" data-n="'+esc(n)+'">'+(state.profiles[n]?'<img src="'+state.profiles[n]+'">':esc((n=='群'?'M':n.slice(0,1)).toUpperCase()))+(state.online.includes(n)?'<span class=dot></span>':'')+'</div>';
 const fmt=ts=>new Date(ts).toLocaleString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
 const fmtD=ts=>new Date(ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
 function lastMsg(n){let m=[...state.msgs].reverse().find(x=>n=='群'?true:(x.n==n||x.t.includes('@'+n)));return m}
 function render(){
  let names=['群',...state.seen.filter(x=>x!=ME)];
  $('plist').innerHTML=names.filter(n=>n=='群'||n.toLowerCase().includes($('search').value.toLowerCase())).map(n=>{
-  let lm=lastMsg(n),disp=n=='群'?'Museのsex party':n,sub=n=='群'?(lm?lm.n+': '+lm.t:'群聊'):(state.online.includes(n)?'在线':'离线');
+  let lm=lastMsg(n),disp=n=='群'?'Museのsex party':n,sub=lm?(lm.n==ME?'你: '+lm.t:lm.t):(state.online.includes(n)?'在线':'离线');
   return '<div class="chatItem'+(cur==n?' sel':'')+'" data-chat="'+esc(n)+'">'+avHTML(n,state.online.includes(n)||n=='群'?'':'off')+'<div class=ciMain><div class=ciName>'+esc(disp)+'</div><div class=ciSub>'+esc(sub)+'</div></div><div class=ciTime>'+(lm?fmt(lm.ts):'')+'</div></div>'}).join('');
  let list=cur=='群'?state.msgs:state.msgs.filter(m=>m.n==cur||m.n==ME&&m.t.includes('@'+cur)||m.t.includes('@'+ME)&&m.n==cur);
  $('log').innerHTML=list.map(m=>'<div class="m'+(m.n==ME?' me':'')+'">'+avHTML(m.n,state.online.includes(m.n)?'':'off')+'<div class=bub>'+(m.n==ME?'':'<div class=mName data-n="'+esc(m.n)+'">'+esc(m.n)+'</div>')+esc(m.t).replace(/@([\\w\\u4e00-\\u9fa5]+)/g,'<span class=at>@$1</span>')+'<time>'+fmtD(m.ts)+'</time></div></div>').join('');
