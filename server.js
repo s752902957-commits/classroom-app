@@ -1,19 +1,165 @@
-const http=require('http');let online={},profiles={},models={Bitch:'glm-5-3-flash-uncensored',Whore:'glm-5-3-flash-uncensored'};let msgs=[{n:'Nia',t:'教室开了，大家进来',ts:Date.now()}];
+const http=require('http');
+let online={},profiles={},seen={Nia:1,Su:1,Bitch:1,Whore:1,Niia:1};
+let models={Bitch:'glm-5-3-flash-uncensored',Whore:'glm-5-3-flash-uncensored'};
+let msgs=[{n:'Nia',t:'教室开了，大家进来',ts:Date.now()}];
 const page=`<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Museのsex party</title>
-<style>body{margin:0;font-family:-apple-system,'PingFang SC',sans-serif;background:#f5f0eb;height:100vh;display:flex;flex-direction:column}
-header{background:#fff;padding:14px 18px;box-shadow:0 1px 6px #0001}header b{font-size:18px}header span{color:#999;font-size:12px;margin-left:8px}
-#log{flex:1;overflow-y:auto;padding:16px;max-width:760px;width:100%;margin:auto;box-sizing:border-box}
-.m{margin:10px 0}.m b{font-size:13px;color:#b07d4f}.av{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;background:#e8dccb;display:inline-flex;align-items:center;justify-content:center;font-size:18px}.m time{font-size:11px;color:#bbb;margin-left:6px}
-.m p{background:#fff;border-radius:14px;padding:10px 14px;margin:4px 0;display:inline-block;max-width:85%;box-shadow:0 1px 3px #0001;word-break:break-word}
-footer{background:#fff;padding:12px;display:flex;gap:8px;justify-content:center;box-shadow:0 -1px 6px #0001}
-input{border:1px solid #e5ddd3;border-radius:20px;padding:10px 14px;font-size:15px;outline:none}
-#n{width:90px}#t{flex:1;max-width:520px}
-button{background:#b07d4f;color:#fff;border:0;border-radius:20px;padding:10px 22px;font-size:15px}.me{flex-direction:row-reverse;text-align:right}.me p{background:#d9e8c9!important}.cBitch p{background:#f3d9e8!important}.cWhore p{background:#d9e2f3!important}.cNia p{background:#fde8d7!important}.cNiia p{background:#e3d9f3!important}#side{position:fixed;left:0;top:0;bottom:0;width:180px;background:#fff;border-right:1px solid #eee;padding:16px;z-index:8}#burger{display:none;position:fixed;left:10px;top:10px;z-index:9}@media(max-width:700px){#side{transform:translateX(-100%);transition:.2s}#side.open{transform:none}#burger{display:block}}#info{position:fixed;right:0;top:0;bottom:0;width:220px;background:#1e2a38;color:#fff;padding:20px;z-index:8}#infoBtn{display:none;position:fixed;right:10px;top:10px;z-index:9}@media(max-width:700px){#info{transform:translateX(100%);transition:.2s}#info.open{transform:none}#infoBtn{display:block}}header,#log,footer{margin-left:212px;margin-right:252px}@media(max-width:700px){header{margin:0}}body{font-family:system-ui;background:#f5f0ea}header{background:#fff;border-bottom:1px solid #e8ddd2;padding:14px 20px}#side{background:#fbf7f2}#info{background:#243447}.m p{border-radius:16px;padding:10px 14px;box-shadow:0 2px 8px #0001}footer{background:#fff;border-top:1px solid #e8ddd2;padding:12px}button{background:#b07d4f;color:#fff;border:0;border-radius:999px;padding:10px 18px;cursor:pointer}input{border:1px solid #e0d2c2;border-radius:999px;padding:12px 16px}body.dark{background:#161a20;color:#eee}body.dark header,body.dark footer,body.dark #side{background:#1e242e;color:#eee;border-color:#333}body.dark input{background:#262e3a;color:#eee;border-color:#444}body{background:linear-gradient(135deg,#f7efe6,#efe6f5)}header{backdrop-filter:blur(8px);background:#ffffffcc}.m p{line-height:1.6}button{box-shadow:0 4px 14px #b07d4f55}button:hover{filter:brightness(1.08)}#side,#info{box-shadow:0 0 30px #0002}#side{resize:horizontal;overflow:auto}#info{resize:horizontal;overflow:auto;direction:rtl}#info>*{direction:ltr}</style>
-<button id=burger onclick="side.classList.toggle('open')"><svg width=20 height=20 viewBox='0 0 24 24' stroke=currentColor stroke-width=2><path d='M4 7h16M4 12h16M4 17h16'/></svg></button><aside id=side><b>私聊</b><div id=plist></div></aside><button id=infoBtn onclick="info.classList.toggle('open')"><svg width=20 height=20 viewBox='0 0 24 24' fill=none stroke=currentColor stroke-width=2><circle cx=12 cy=12 r=9/><path d='M12 11v5M12 8h.01'/></svg></button><aside id=info><div onclick="setProfile('群')" style='cursor:pointer;font-size:48px'>🙂</div><b id=infoName>Museのsex party</b><p>群聊</p><p>消息 · 静音 · 管理</p><div id=members></div></aside><header><button onclick="document.body.classList.toggle('dark');localStorage.dark=document.body.classList.contains('dark')">日/夜</button><b>Museのsex party</b><span id=on>在线：</span></header>
-<div id=log></div>
-<footer><label style='display:none;cursor:pointer;font-size:22px' title=设置头像><img id=myav class=av src='' style='display:none'><span id=myicon>🖼️</span><input id=av type=file accept=image/* hidden onchange=setAv(this)></label><input id=n placeholder=名字 style='display:none'><button onclick="hist.style.display='block';q.dispatchEvent(new Event('input'))" style='font-size:18px'><svg width=20 height=20 viewBox='0 0 24 24' fill=none stroke=currentColor stroke-width=2><circle cx=12 cy=12 r=9/><path d='M12 7v5l3 2'/></svg></button><input id=t list=people placeholder="说话，必 @ 对方" onkeydown="if(event.key=='Enter')send()"><button onclick=send()>发</button><datalist id=people></datalist></footer><div id=hist style='display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,92vw);max-height:80vh;overflow:auto;background:#111;color:#eee;padding:20px;z-index:9;border-radius:16px;box-shadow:0 20px 60px #0008'><div style='text-align:center;margin-bottom:12px'>聊天记录</div><input id=q placeholder=搜索 style='width:90%;padding:12px;border-radius:10px;background:#222;color:#fff;border:1px solid #0a7'><button onclick="hist.style.display='none'">关</button><div style='margin:14px 0;color:#9db'>文件 图片与视频 链接 音乐 小程序 视频号 日期</div><div id=histlist></div></div>
-<script>n.value=localStorage.n||'Su';if(matchMedia('(prefers-color-scheme: dark)').matches)document.body.classList.add('dark');let avatar=localStorage.av||'';function showAv(){if(avatar){myav.src=avatar;myav.style.display='inline-block';myicon.style.display='none'}}showAv();function setAv(i){let f=i.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(img,0,0,96,96);avatar=c.toDataURL('image/jpeg',.8);localStorage.av=avatar;showAv()};img.src=r.result};r.readAsDataURL(f)}
-async function load(){let d=await(await fetch('/api')).json();log.innerHTML=d.map(m=>'<div class="m '+(m.n==n.value?'me ':'')+'c'+m.n+'">'+(m.av?'<img class=av src='+m.av+'>':'<span class=av>🙂</span>')+'<b>'+m.n+'</b><time>'+new Date(m.ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</time><br><p>'+m.t.replace(/@([\w\u4e00-\u9fa5]+)/g,'<span style="color:#b07d4f;font-weight:600">@$1</span>')+'</p></div>').join('');log.scrollTop=log.scrollHeight}
-async function send(){if(!t.value.trim())return;localStorage.n=n.value;await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n.value||'?',t:t.value,av:avatar})});t.value='';load()}
-async function beat(){if(!n.value)return;let d=await(await fetch('/api/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n.value})})).json();on.textContent='在线：'+d.join(' · ');members.innerHTML=d.map(x=>'<p><span style="filter:none">🙂</span> '+x+' 在线</p>').join('');plist.innerHTML=d.map(x=>'<p style=cursor:pointer onclick="at(\''+x+'\')">'+x+'</p>').join('');people.innerHTML=d.map(x=>'<option value="@'+x+' ">').join('')}function menu(nm){let c=prompt(nm+' 1:@Ta 2:换头像 3:切换模型','1');if(c=='1')at(nm);else if(c=='2')setProfile(nm);else if(c=='3'){let md=prompt('模型名','glm-5-3-flash-uncensored');if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:nm,model:md})})}}function at(nm){t.value+='@'+nm+' ';t.focus()}function setProfile(nm){let i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=async()=>{let c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(img,0,0,96,96);await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:nm,av:c.toDataURL('image/jpeg',.8)})});load()};img.src=r.result};r.readAsDataURL(i.files[0])};i.click()}q.oninput=async()=>{let d=await(await fetch('/api')).json();histlist.innerHTML=d.filter(m=>m.t.includes(q.value)).map(m=>'<p><b>'+m.n+'</b> '+new Date(m.ts).toLocaleString('zh-CN')+'<br>'+m.t+'</p>').join('')};log.onclick=e=>{let a=e.target.closest('.avwrap');let b=e.target.closest('.nm');if(a)menu(a.dataset.n);else if(b)at(b.dataset.n)};load();beat();setInterval(()=>{load();beat()},3000)</script></html>`;
-http.createServer((req,res)=>{if(req.url=='/api/model'&&req.method=='GET'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(models))}else if(req.url=='/api/model'){let b='';req.on('data',c=>b+=c);req.on('end',()=>{try{let m=JSON.parse(b);models[m.n]=m.model}catch(e){}res.end('ok')})}else if(req.url=='/api/profile'){let b='';req.on('data',c=>b+=c);req.on('end',()=>{try{let m=JSON.parse(b);profiles[m.n]=m.av}catch(e){}res.end('ok')})}else if(req.url=='/api/online'){let b='';req.on('data',c=>b+=c);req.on('end',()=>{try{let m=JSON.parse(b);online[m.n]=Date.now()}catch(e){}let now=Date.now();res.setHeader('Content-Type','application/json');res.end(JSON.stringify(Object.keys(online).filter(k=>now-online[k]<15000)))})}else if(req.url=='/api'&&req.method=='GET'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(msgs.map(m=>({...m,av:profiles[m.n]||m.av}))))}else if(req.url=='/api'){let b='';req.on('data',c=>b+=c);req.on('end',()=>{try{let m=JSON.parse(b);m.ts=Date.now();msgs.push(m);msgs=msgs.slice(-200)}catch(e){}res.end('ok')})}else{res.setHeader('Content-Type','text/html;charset=utf-8');res.end(page)}}).listen(process.env.PORT||3000);
+<style>
+:root{--lw:300px;--rw:320px;--bg:#f0e9e2;--panel:#fff;--panel2:#f7f3ee;--text:#1c1c1e;--muted:#8a8a8e;--line:#e6ddd2;--accent:#b07d4f;--bubble:#fff;--mine:#d9e8c9;--sel:#e9dcc9}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1621;--panel:#17212b;--panel2:#1c2a38;--text:#f5f5f5;--muted:#7f91a4;--line:#242f3d;--accent:#5ea8e8;--bubble:#182533;--mine:#2b5278;--sel:#2b5278}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+#app{display:flex;height:100vh}
+#side{width:var(--lw);min-width:200px;max-width:480px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
+#sideTop{display:flex;align-items:center;gap:10px;padding:12px}
+.iconBtn{background:none;border:0;color:var(--muted);cursor:pointer;padding:6px;display:flex}
+#search{flex:1;background:var(--panel2);border:0;border-radius:999px;padding:10px 16px;color:var(--text);outline:none;font-size:14px}
+#plist{flex:1;overflow-y:auto}
+.chatItem{display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer}
+.chatItem:hover{background:var(--panel2)}.chatItem.sel{background:var(--sel)}
+.av{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;background:linear-gradient(135deg,#c9a27a,#8fb6d9);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:19px;position:relative}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.av.off{filter:grayscale(1);opacity:.55}
+.dot{position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:50%;background:#4cc38a;border:2px solid var(--panel)}
+.ciMain{flex:1;min-width:0}.ciName{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ciSub{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ciTime{color:var(--muted);font-size:12px;align-self:flex-start;padding-top:3px}
+.drag{width:5px;cursor:col-resize;flex:none;background:transparent}.drag:hover{background:var(--accent)}
+#center{flex:1;display:flex;flex-direction:column;min-width:0}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:12px}
+#title{font-weight:700;font-size:16px}#subtitle{color:var(--muted);font-size:12.5px;margin-top:1px}
+header .sp{flex:1}
+#log{flex:1;overflow-y:auto;padding:18px 22px}
+.m{display:flex;gap:10px;margin:12px 0;align-items:flex-end}
+.m .av{width:36px;height:36px;font-size:15px;cursor:pointer}
+.bub{background:var(--bubble);border-radius:16px 16px 16px 5px;padding:9px 13px;max-width:min(640px,78%);box-shadow:0 1px 3px #0002;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+.m.me{flex-direction:row-reverse}.m.me .bub{background:var(--mine);border-radius:16px 16px 5px 16px}
+.mName{font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;margin-bottom:2px}
+.m time{font-size:11px;color:var(--muted);float:right;margin:8px 0 0 12px}
+.at{color:var(--accent);font-weight:600}
+footer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
+#t{flex:1;background:var(--panel2);border:0;border-radius:999px;padding:13px 18px;color:var(--text);outline:none;font-size:15px;min-width:0}
+#send{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 24px;font-size:15px;cursor:pointer}
+#info{width:var(--rw);min-width:220px;max-width:480px;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;flex:none;padding-bottom:24px}
+#infoHead{padding:22px 18px 14px;text-align:center;position:relative}
+#infoAv{width:104px;height:104px;font-size:40px;margin:0 auto 12px;cursor:pointer}
+#infoName{font-size:19px;font-weight:700}#infoType{color:var(--muted);font-size:13px;margin-top:3px}
+#infoBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:14px 16px}
+.ib{background:var(--panel2);border-radius:14px;padding:12px 4px;text-align:center;font-size:13px;cursor:pointer;color:var(--text)}
+.ib svg{display:block;margin:0 auto 6px;color:var(--muted)}
+.row{display:flex;gap:16px;align-items:center;padding:13px 20px;font-size:14.5px}
+.row svg{color:var(--muted);flex:none}.row .sub{color:var(--muted);font-size:12.5px}
+.secTitle{padding:16px 20px 6px;font-weight:700;font-size:14px}
+.mem{display:flex;gap:12px;align-items:center;padding:8px 20px;cursor:pointer}
+.mem .av{width:42px;height:42px;font-size:16px}
+.memSub{color:var(--muted);font-size:12.5px}
+#hist{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,92vw);max-height:80vh;overflow:auto;background:var(--panel);color:var(--text);padding:20px;z-index:30;border-radius:18px;box-shadow:0 24px 70px #0009}
+#hist input{width:100%;padding:12px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line);outline:none}
+#burger,#infoToggle{display:none}
+@media(max-width:820px){
+ #side{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-105%);transition:.22s;box-shadow:0 0 40px #0006}
+ #side.open{transform:none}
+ #info{position:fixed;right:0;top:0;bottom:0;z-index:20;transform:translateX(105%);transition:.22s;box-shadow:0 0 40px #0006}
+ #info.open{transform:none}
+ .drag{display:none}#burger,#infoToggle{display:flex}
+}
+</style>
+<div id=app>
+<aside id=side>
+ <div id=sideTop><button class=iconBtn><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input id=search placeholder=搜索></div>
+ <div id=plist></div>
+</aside>
+<div class=drag id=dragL></div>
+<main id=center>
+ <header>
+  <button class=iconBtn id=burger onclick="side.classList.toggle('open')"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div><div id=title>Museのsex party</div><div id=subtitle>群聊</div></div>
+  <div class=sp></div>
+  <button class=iconBtn title=聊天记录 onclick="openHist()"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><circle cx=11 cy=11 r=7/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button class=iconBtn id=infoToggle onclick="info.classList.toggle('open')"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><rect x=4 y=4 width=16 height=16 rx=3/><path d="M15 4v16"/></svg></button>
+ </header>
+ <div id=log></div>
+ <footer>
+  <button class=iconBtn title=聊天记录 onclick="openHist()"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><circle cx=12 cy=12 r=9/><path d="M12 7v5l3 2"/></svg></button>
+  <input id=t list=people placeholder="输入消息，必 @ 对方" onkeydown="if(event.key=='Enter')send()">
+  <datalist id=people></datalist>
+  <button id=send onclick=send()>发</button>
+ </footer>
+</main>
+<div class=drag id=dragR></div>
+<aside id=info>
+ <div id=infoHead><div id=infoAv class=av title=点击换头像></div><div id=infoName>Museのsex party</div><div id=infoType>群聊</div></div>
+ <div id=infoBtns>
+  <div class=ib><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg>消息</div>
+  <div class=ib><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7ZM10 20a2 2 0 0 0 4 0"/></svg>静音</div>
+  <div class=ib><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx=16 cy=7 r=2.4/><circle cx=10 cy=17 r=2.4/></svg>管理</div>
+ </div>
+ <div id=infoRows></div>
+ <div class=secTitle id=memTitle>成员</div>
+ <div id=members></div>
+</aside>
+</div>
+<div id=hist>
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><b>聊天记录</b><button class=iconBtn onclick="hist.style.display='none'"><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <input id=q placeholder=搜索聊天记录>
+ <div style="margin:14px 2px;color:var(--muted);font-size:13px">文件　图片与视频　链接　音乐　小程序　视频号　日期</div>
+ <div id=histlist></div>
+</div>
+<script>
+const ME=localStorage.n||'Su';localStorage.n=ME;
+let cur='群',state={msgs:[],online:[],seen:[],profiles:{}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avHTML=(n,cls='')=>'<div class="av '+cls+'" data-n="'+esc(n)+'">'+(state.profiles[n]?'<img src="'+state.profiles[n]+'">':esc(n.slice(0,1).toUpperCase()))+(state.online.includes(n)?'<span class=dot></span>':'')+'</div>';
+const fmt=ts=>new Date(ts).toLocaleString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+const fmtD=ts=>new Date(ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+function lastMsg(n){let m=[...state.msgs].reverse().find(x=>n=='群'?true:(x.n==n||x.t.includes('@'+n)));return m}
+function render(){
+ let names=['群',...state.seen.filter(x=>x!=ME)];
+ $('plist').innerHTML=names.filter(n=>n=='群'||n.toLowerCase().includes($('search').value.toLowerCase())).map(n=>{
+  let lm=lastMsg(n),disp=n=='群'?'Museのsex party':n,sub=n=='群'?(lm?lm.n+': '+lm.t:'群聊'):(state.online.includes(n)?'在线':'离线');
+  return '<div class="chatItem'+(cur==n?' sel':'')+'" data-chat="'+esc(n)+'">'+avHTML(n,state.online.includes(n)||n=='群'?'':'off')+'<div class=ciMain><div class=ciName>'+esc(disp)+'</div><div class=ciSub>'+esc(sub)+'</div></div><div class=ciTime>'+(lm?fmt(lm.ts):'')+'</div></div>'}).join('');
+ let list=cur=='群'?state.msgs:state.msgs.filter(m=>m.n==cur||m.n==ME&&m.t.includes('@'+cur)||m.t.includes('@'+ME)&&m.n==cur);
+ $('log').innerHTML=list.map(m=>'<div class="m'+(m.n==ME?' me':'')+'">'+avHTML(m.n,state.online.includes(m.n)?'':'off')+'<div class=bub>'+(m.n==ME?'':'<div class=mName data-n="'+esc(m.n)+'">'+esc(m.n)+'</div>')+esc(m.t).replace(/@([\\w\\u4e00-\\u9fa5]+)/g,'<span class=at>@$1</span>')+'<time>'+fmtD(m.ts)+'</time></div></div>').join('');
+ $('log').scrollTop=$('log').scrollHeight;
+ $('title').textContent=cur=='群'?'Museのsex party':cur;
+ $('subtitle').textContent=cur=='群'?state.seen.length+' 位成员 · 在线 '+state.online.join('、'):(state.online.includes(cur)?'在线':'离线');
+ let ia=$('infoAv');ia.className='av'+(cur=='群'||state.online.includes(cur)?'':' off');ia.innerHTML=state.profiles[cur]?'<img src="'+state.profiles[cur]+'">':esc((cur=='群'?'M':cur.slice(0,1)).toUpperCase());
+ $('infoName').textContent=cur=='群'?'Museのsex party':cur;
+ $('infoType').textContent=cur=='群'?state.seen.length+' 位成员':(state.online.includes(cur)?'在线':'离线');
+ $('infoRows').innerHTML=cur=='群'
+  ?'<div class=row><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg><div>classroom-app-x2yd.onrender.com<div class=sub>链接</div></div></div><div class=row><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><rect x=3 y=5 width=18 height=14 rx=2/><circle cx=9 cy=10 r=2/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg><div>'+state.msgs.length+' 条消息</div></div>'
+  :'<div class=row><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><circle cx=12 cy=8 r=4/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><div>@'+esc(cur)+'<div class=sub>用户名</div></div></div>';
+ $('memTitle').textContent=cur=='群'?'成员':'资料';
+ $('members').innerHTML=(cur=='群'?state.seen:[cur]).map(n=>'<div class=mem data-chat="'+esc(n)+'">'+avHTML(n,state.online.includes(n)?'':'off')+'<div><div>'+esc(n)+'</div><div class=memSub>'+(state.online.includes(n)?'在线':'离线')+'</div></div></div>').join('');
+ $('people').innerHTML=state.seen.map(x=>'<option value="@'+esc(x)+' ">').join('');
+}
+async function load(){try{state=await(await fetch('/api/state')).json();render()}catch(e){}}
+async function beat(){try{await fetch('/api/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME})})}catch(e){}load()}
+async function send(){let v=$('t').value.trim();if(!v)return;if(cur!='群'&&!v.includes('@'+cur))v='@'+cur+' '+v;await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME,t:v})});$('t').value='';load()}
+function at(n){$('t').value+='@'+n+' ';$('t').focus()}
+function menu(n){let c=prompt(n+'\\n1: @Ta\\n2: 换头像\\n3: 切换模型','1');if(c=='1')at(n);else if(c=='2')setProfile(n);else if(c=='3'){let md=prompt('模型名','glm-5-3-flash-uncensored');if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n,model:md})})}}
+function setProfile(n){let i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=async()=>{let c=document.createElement('canvas');c.width=c.height=192;let x=c.getContext('2d');let s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,192,192);await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n,av:c.toDataURL('image/jpeg',.85)})});load()};img.src=r.result};r.readAsDataURL(i.files[0])};i.click()}
+function openHist(){$('hist').style.display='block';$('q').dispatchEvent(new Event('input'))}
+$('q').oninput=()=>{$('histlist').innerHTML=state.msgs.filter(m=>m.t.includes($('q').value)||m.n.includes($('q').value)).map(m=>'<p><b>'+esc(m.n)+'</b> <span style="color:var(--muted);font-size:12px">'+fmtD(m.ts)+'</span><br>'+esc(m.t)+'</p>').join('')};
+$('search').oninput=render;
+document.addEventListener('click',e=>{
+ let ci=e.target.closest('[data-chat]');if(ci){cur=ci.dataset.chat;$('side').classList.remove('open');render();return}
+ let av=e.target.closest('#log .av');if(av){menu(av.dataset.n);return}
+ let nm=e.target.closest('.mName');if(nm)at(nm.dataset.n);
+});
+$('infoAv').onclick=()=>setProfile(cur);
+function drag(el,varName,fromRight){el.addEventListener('pointerdown',e=>{e.preventDefault();let move=ev=>{let w=fromRight?innerWidth-ev.clientX:ev.clientX;w=Math.max(200,Math.min(480,w));document.documentElement.style.setProperty(varName,w+'px')};let up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up)};addEventListener('pointermove',move);addEventListener('pointerup',up)})}
+drag($('dragL'),'--lw',false);drag($('dragR'),'--rw',true);
+beat();setInterval(beat,3000);
+</script></html>`;
+function body(req,cb){let b='';req.on('data',c=>b+=c);req.on('end',()=>{try{cb(JSON.parse(b))}catch(e){cb({})}})}
+function json(res,o){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(o))}
+http.createServer((req,res)=>{
+ if(req.url=='/api/state'){let now=Date.now();json(res,{msgs:msgs.map(m=>({...m,av:profiles[m.n]||m.av})),online:Object.keys(online).filter(k=>now-online[k]<15000),seen:Object.keys(seen),profiles})}
+ else if(req.url=='/api/model'&&req.method=='GET')json(res,models);
+ else if(req.url=='/api/model')body(req,m=>{models[m.n]=m.model;res.end('ok')});
+ else if(req.url=='/api/profile')body(req,m=>{profiles[m.n]=m.av;seen[m.n]=1;res.end('ok')});
+ else if(req.url=='/api/online')body(req,m=>{if(m.n){online[m.n]=Date.now();seen[m.n]=1}let now=Date.now();json(res,Object.keys(online).filter(k=>now-online[k]<15000))});
+ else if(req.url=='/api'&&req.method=='GET')json(res,msgs.map(m=>({...m,av:profiles[m.n]||m.av})));
+ else if(req.url=='/api')body(req,m=>{if(m.n&&m.t){m.ts=Date.now();msgs.push(m);msgs=msgs.slice(-500);seen[m.n]=1;online[m.n]=Date.now()}res.end('ok')});
+ else{res.setHeader('Content-Type','text/html;charset=utf-8');res.end(page)}
+}).listen(process.env.PORT||3000);
