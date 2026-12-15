@@ -1,5 +1,5 @@
 const http=require('http');
-let online={},profiles={},seen={Nia:1,Su:1,Bitch:1,Whore:1,Niia:1};
+let online={},typing={},profiles={},seen={Nia:1,Su:1,Bitch:1,Whore:1,Niia:1};
 let models={Bitch:'glm-5-3-flash-uncensored',Whore:'glm-5-3-flash-uncensored'};
 let msgs=[{n:'Nia',t:'教室开了，大家进来',ts:Date.now()}];
 const page=`<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Museのsex party</title>
@@ -88,7 +88,7 @@ header .sp{flex:1}
  <div id=quoteBar></div>
  <footer>
   <button class=iconBtn title=聊天记录 onclick="openHist()"><span class=clockIcon></span></button>
-  <div style="position:relative;flex:1;display:flex;min-width:0"><div id=atpop></div><input id=t placeholder="输入消息" autocomplete=off onkeydown="if(event.key=='Enter')send()"></div>
+  <div style="position:relative;flex:1;display:flex;min-width:0"><div id=atpop></div><input id=t placeholder="输入消息" autocomplete=off onkeydown="if(event.key=='Enter')send()" oninput="typingPing()"></div>
   <button id=send onclick=send()>发</button>
  </footer>
 </main>
@@ -130,7 +130,7 @@ function render(){
  window._list=list;let _lg=$('log'),_st=_lg.scrollTop,_near=_lg.scrollHeight-_st-_lg.clientHeight<160;$('log').innerHTML=list.map((m,i)=>'<div class="m'+(m.n==ME?' me':'')+'">'+avHTML(m.n,state.online.includes(m.n)?'':'off')+'<div class=bub>'+(m.n==ME?'':'<div class=mName data-n="'+esc(m.n)+'">'+esc(m.n)+'</div>')+(m.quote?'<div class=quoteBlk>'+esc(m.quote.n)+'：'+esc(m.quote.t)+'</div>':'')+esc(m.t).replace(/@([\\w\\u4e00-\\u9fa5]+)/g,'<span class=at>@$1</span>')+'<time>'+fmtD(m.ts)+'</time></div><button class=quoteBtn title=引用回复 onclick="setQuote('+i+')">↩</button></div>').join('');
  let lg=$('log');if(cur!=lastCur||(_near&&list.length!=lastCount))lg.scrollTop=lg.scrollHeight;else lg.scrollTop=_st;lastCur=cur;lastCount=list.length;
  $('title').textContent=cur=='群'?'Museのsex party':cur;
- $('subtitle').textContent=cur=='群'?state.seen.length+' 位成员 · 在线 '+state.online.join('、'):(state.online.includes(cur)?'在线':'离线');
+ let tp=(state.typing||[]).filter(n=>n!=ME&&(cur=='群'||n==cur));$('subtitle').textContent=tp.length?tp.join('、')+' 正在输入…':(cur=='群'?state.seen.length+' 位成员 · 在线 '+state.online.join('、'):(state.online.includes(cur)?'在线':'离线'));
  let ia=$('infoAv');ia.className='av'+(cur=='群'||state.online.includes(cur)?'':' off');ia.innerHTML=state.profiles[cur]?'<img src="'+state.profiles[cur]+'">':esc((cur=='群'?'M':cur.slice(0,1)).toUpperCase());
  $('infoName').textContent=cur=='群'?'Museのsex party':cur;
  $('infoType').textContent=cur=='群'?state.seen.length+' 位成员':(state.online.includes(cur)?'在线':'离线');
@@ -154,6 +154,7 @@ $('t').addEventListener('input',showAt);
 $('atpop').addEventListener('click',e=>{let it=e.target.closest('[data-at]');if(!it)return;$('t').value=$('t').value.replace(/@([\w\u4e00-\u9fa5]*)$/,'@'+it.dataset.at+' ');$('atpop').style.display='none';$('t').focus()});
 document.addEventListener('click',e=>{if(!e.target.closest('#atpop')&&e.target.id!='t')$('atpop').style.display='none'});
 async function load(){try{state=await(await fetch('/api/state?me='+encodeURIComponent(ME))).json();render()}catch(e){}}
+let lastType=0;function typingPing(){let n=Date.now();if(n-lastType>2000){lastType=n;fetch('/api/typing',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME})})}}
 async function beat(){try{await fetch('/api/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME})})}catch(e){}load()}
 function setQuote(i){let m=window._list[i];quote={n:m.n,t:m.t.slice(0,120)};let b=$('quoteBar');b.style.display='flex';b.innerHTML='<span>引用 '+esc(m.n)+'：'+esc(quote.t)+'</span><button onclick="clearQuote()">×</button>';$('t').focus()}
 function clearQuote(){quote=null;$('quoteBar').style.display='none'}
@@ -185,10 +186,11 @@ beat();setInterval(beat,3000);
 function body(req,cb){let b='';req.on('data',c=>b+=c);req.on('end',()=>{try{cb(JSON.parse(b))}catch(e){cb({})}})}
 function json(res,o){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(o))}
 http.createServer((req,res)=>{
- if(req.url.startsWith('/api/state')){let me=new URL(req.url,'http://x').searchParams.get('me')||'';let now=Date.now();json(res,{msgs:msgs.filter(m=>!m.room||m.room=='群'||m.room.split('|').includes(me)).map(m=>({...m,av:profiles[m.n]||m.av})),online:Object.keys(online).filter(k=>now-online[k]<15000),seen:Object.keys(seen),profiles})}
+ if(req.url.startsWith('/api/state')){let me=new URL(req.url,'http://x').searchParams.get('me')||'';let now=Date.now();json(res,{msgs:msgs.filter(m=>!m.room||m.room=='群'||m.room.split('|').includes(me)).map(m=>({...m,av:profiles[m.n]||m.av})),online:Object.keys(online).filter(k=>now-online[k]<15000),seen:Object.keys(seen),profiles,typing:Object.keys(typing).filter(k=>now-typing[k]<4000)})}
  else if(req.url=='/api/model'&&req.method=='GET')json(res,models);
  else if(req.url=='/api/model')body(req,m=>{models[m.n]=m.model;res.end('ok')});
  else if(req.url=='/api/profile')body(req,m=>{profiles[m.n]=m.av;if(m.n!='群')seen[m.n]=1;res.end('ok')});
+ else if(req.url=='/api/typing')body(req,m=>{if(m.n)typing[m.n]=Date.now();res.end('ok')});
  else if(req.url=='/api/online')body(req,m=>{if(m.n){online[m.n]=Date.now();seen[m.n]=1}let now=Date.now();json(res,Object.keys(online).filter(k=>now-online[k]<15000))});
  else if(req.url.startsWith('/api')&&req.method=='GET'){let me=new URL(req.url,'http://x').searchParams.get('me')||'';json(res,msgs.filter(m=>!m.room||m.room=='群'||m.room.split('|').includes(me)).map(m=>({...m,av:profiles[m.n]||m.av})))}
  else if(req.url=='/api')body(req,m=>{if(m.n&&m.t){m.ts=Date.now();msgs.push(m);msgs=msgs.slice(-500);seen[m.n]=1;online[m.n]=Date.now()}res.end('ok')});
