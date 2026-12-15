@@ -119,7 +119,7 @@ const fmt=ts=>new Date(ts).toLocaleString('zh-CN',{hour:'2-digit',minute:'2-digi
 const fmtD=ts=>new Date(ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
 function lastMsg(n){let pair=[ME,n].sort().join('|');return [...state.msgs].reverse().find(x=>n=='群'?(!x.room||x.room=='群'):x.room==pair)}
 function render(){
- let names=['群',...state.seen.filter(x=>x!=ME)];
+ let names=['群',...state.seen.filter(x=>x!=ME&&x!='群')];
  $('plist').innerHTML=names.filter(n=>n=='群'||n.toLowerCase().includes($('search').value.toLowerCase())).map(n=>{
   let lm=lastMsg(n),disp=n=='群'?'Museのsex party':n,sub=lm?(lm.n==ME?'你: '+lm.t:lm.t):(state.online.includes(n)?'在线':'离线');
   return '<div class="chatItem'+(cur==n?' sel':'')+'" data-chat="'+esc(n)+'">'+avHTML(n,state.online.includes(n)||n=='群'?'':'off')+'<div class=ciMain><div class=ciName>'+esc(disp)+'</div><div class=ciSub>'+esc(sub)+'</div></div><div class=ciTime>'+(lm?fmt(lm.ts):'')+'</div></div>'}).join('');
@@ -183,7 +183,7 @@ http.createServer((req,res)=>{
  if(req.url.startsWith('/api/state')){let me=new URL(req.url,'http://x').searchParams.get('me')||'';let now=Date.now();json(res,{msgs:msgs.filter(m=>!m.room||m.room=='群'||m.room.split('|').includes(me)).map(m=>({...m,av:profiles[m.n]||m.av})),online:Object.keys(online).filter(k=>now-online[k]<15000),seen:Object.keys(seen),profiles})}
  else if(req.url=='/api/model'&&req.method=='GET')json(res,models);
  else if(req.url=='/api/model')body(req,m=>{models[m.n]=m.model;res.end('ok')});
- else if(req.url=='/api/profile')body(req,m=>{profiles[m.n]=m.av;seen[m.n]=1;res.end('ok')});
+ else if(req.url=='/api/profile')body(req,m=>{profiles[m.n]=m.av;if(m.n!='群')seen[m.n]=1;res.end('ok')});
  else if(req.url=='/api/online')body(req,m=>{if(m.n){online[m.n]=Date.now();seen[m.n]=1}let now=Date.now();json(res,Object.keys(online).filter(k=>now-online[k]<15000))});
  else if(req.url.startsWith('/api')&&req.method=='GET'){let me=new URL(req.url,'http://x').searchParams.get('me')||'';json(res,msgs.filter(m=>!m.room||m.room=='群'||m.room.split('|').includes(me)).map(m=>({...m,av:profiles[m.n]||m.av})))}
  else if(req.url=='/api')body(req,m=>{if(m.n&&m.t){m.ts=Date.now();msgs.push(m);msgs=msgs.slice(-500);seen[m.n]=1;online[m.n]=Date.now()}res.end('ok')});
