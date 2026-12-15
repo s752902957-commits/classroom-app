@@ -88,7 +88,7 @@ header .sp{flex:1}
  <div id=quoteBar></div>
  <footer>
   <button class=iconBtn title=聊天记录 onclick="openHist()"><span class=clockIcon></span></button>
-  <div style="position:relative;flex:1;display:flex;min-width:0"><div id=atpop></div><input id=t placeholder="输入消息，必 @ 对方" autocomplete=off onkeydown="if(event.key=='Enter')send()"></div>
+  <div style="position:relative;flex:1;display:flex;min-width:0"><div id=atpop></div><input id=t placeholder="输入消息" autocomplete=off onkeydown="if(event.key=='Enter')send()"></div>
   <button id=send onclick=send()>发</button>
  </footer>
 </main>
@@ -157,7 +157,7 @@ async function load(){try{state=await(await fetch('/api/state?me='+encodeURIComp
 async function beat(){try{await fetch('/api/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME})})}catch(e){}load()}
 function setQuote(i){let m=window._list[i];quote={n:m.n,t:m.t.slice(0,120)};let b=$('quoteBar');b.style.display='flex';b.innerHTML='<span>引用 '+esc(m.n)+'：'+esc(quote.t)+'</span><button onclick="clearQuote()">×</button>';$('t').focus()}
 function clearQuote(){quote=null;$('quoteBar').style.display='none'}
-async function send(){let v=$('t').value.trim();if(!v)return;if(cur!='群'&&!v.includes('@'+cur))v='@'+cur+' '+v;await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME,t:v,room:cur=='群'?'群':[ME,cur].sort().join('|'),quote:quote||undefined})});$('t').value='';clearQuote();load()}
+async function send(){let v=$('t').value.trim();if(!v)return;await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME,t:v,room:cur=='群'?'群':[ME,cur].sort().join('|'),quote:quote||undefined})});$('t').value='';clearQuote();load()}
 function at(n){$('t').value+='@'+n+' ';$('t').focus()}
 function sheet(title,opts){let sh=$('sheet');sh.innerHTML='<h3>'+esc(title)+'</h3>'+opts.map((o,i)=>'<div class=sheetOpt data-i="'+i+'">'+esc(o.label)+'</div>').join('')+'<div class=btns><button id=sheetCancel>取消</button></div>';sh.style.display='block';sh.querySelectorAll('.sheetOpt').forEach(el=>el.onclick=()=>{sh.style.display='none';opts[+el.dataset.i].fn()});$('sheetCancel').onclick=()=>sh.style.display='none'}
 function modelSheet(n){let sh=$('sheet');sh.innerHTML='<h3>切换模型 · '+esc(n)+'</h3><input id=modelIn value="glm-5-3-flash-uncensored"><div class=btns><button id=sheetCancel>取消</button><button id=sheetOk>确定</button></div>';sh.style.display='block';$('modelIn').focus();$('modelIn').select();$('sheetCancel').onclick=()=>sh.style.display='none';$('sheetOk').onclick=()=>{let md=$('modelIn').value.trim();sh.style.display='none';if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n,model:md})})}}
