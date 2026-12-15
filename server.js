@@ -37,6 +37,11 @@ header .sp{flex:1}
 .at{color:var(--accent);font-weight:600}
 footer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
 #t{flex:1;background:var(--panel2);border:0;border-radius:999px;padding:13px 18px;color:var(--text);outline:none;font-size:15px;min-width:0}
+#atpop{display:none;position:absolute;left:0;bottom:calc(100% + 10px);width:min(320px,86vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #0007;overflow:hidden;z-index:25}
+.atItem{display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer}
+.atItem:hover{background:var(--panel2)}
+.atItem .av{width:40px;height:40px;font-size:15px}
+.atName{font-weight:600;font-size:14.5px}.atSub{color:var(--muted);font-size:12.5px}
 #send{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 24px;font-size:15px;cursor:pointer}
 #info{width:var(--rw);min-width:220px;max-width:480px;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;flex:none;padding-bottom:24px}
 #infoHead{padding:22px 18px 14px;text-align:center;position:relative}
@@ -79,8 +84,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16p
  <div id=log></div>
  <footer>
   <button class=iconBtn title=聊天记录 onclick="openHist()"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><circle cx=12 cy=12 r=9/><path d="M12 7v5l3 2"/></svg></button>
-  <input id=t list=people placeholder="输入消息，必 @ 对方" onkeydown="if(event.key=='Enter')send()">
-  <datalist id=people></datalist>
+  <div style="position:relative;flex:1;display:flex;min-width:0"><div id=atpop></div><input id=t placeholder="输入消息，必 @ 对方" autocomplete=off onkeydown="if(event.key=='Enter')send()"></div>
   <button id=send onclick=send()>发</button>
  </footer>
 </main>
@@ -130,8 +134,20 @@ function render(){
   :'<div class=row><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><circle cx=12 cy=8 r=4/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><div>@'+esc(cur)+'<div class=sub>用户名</div></div></div>';
  $('memTitle').textContent=cur=='群'?'成员':'资料';
  $('members').innerHTML=(cur=='群'?state.seen:[cur]).map(n=>'<div class=mem data-chat="'+esc(n)+'">'+avHTML(n,state.online.includes(n)?'':'off')+'<div><div>'+esc(n)+'</div><div class=memSub>'+(state.online.includes(n)?'在线':'离线')+'</div></div></div>').join('');
- $('people').innerHTML=state.seen.map(x=>'<option value="@'+esc(x)+' ">').join('');
 }
+let atQ=null;
+function showAt(){
+ let m=$('t').value.match(/@([\w\u4e00-\u9fa5]*)$/);
+ if(!m){$('atpop').style.display='none';atQ=null;return}
+ atQ=m[1].toLowerCase();
+ let list=state.seen.filter(n=>n.toLowerCase().includes(atQ));
+ if(!list.length){$('atpop').style.display='none';return}
+ $('atpop').innerHTML=list.map(n=>'<div class=atItem data-at="'+esc(n)+'">'+avHTML(n,state.online.includes(n)?'':'off')+'<div><div class=atName>'+esc(n)+'</div><div class=atSub>'+(state.online.includes(n)?'在线':'离线')+'</div></div></div>').join('');
+ $('atpop').style.display='block';
+}
+$('t').addEventListener('input',showAt);
+$('atpop').addEventListener('click',e=>{let it=e.target.closest('[data-at]');if(!it)return;$('t').value=$('t').value.replace(/@([\w\u4e00-\u9fa5]*)$/,'@'+it.dataset.at+' ');$('atpop').style.display='none';$('t').focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('#atpop')&&e.target.id!='t')$('atpop').style.display='none'});
 async function load(){try{state=await(await fetch('/api/state')).json();render()}catch(e){}}
 async function beat(){try{await fetch('/api/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME})})}catch(e){}load()}
 async function send(){let v=$('t').value.trim();if(!v)return;if(cur!='群'&&!v.includes('@'+cur))v='@'+cur+' '+v;await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME,t:v})});$('t').value='';load()}
