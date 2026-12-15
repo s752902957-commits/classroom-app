@@ -114,7 +114,7 @@ header .sp{flex:1}
 </div>
 <script>
 const ME=localStorage.n||'Su';localStorage.n=ME;
-let cur='群',quote=null,state={msgs:[],online:[],seen:[],profiles:{}};
+let cur='群',quote=null,lastCur='',lastCount=0,state={msgs:[],online:[],seen:[],profiles:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const avHTML=(n,cls='')=>'<div class="av '+cls+'" data-n="'+esc(n)+'">'+(state.profiles[n]?'<img src="'+state.profiles[n]+'">':esc((n=='群'?'M':n.slice(0,1)).toUpperCase()))+(state.online.includes(n)?'<span class=dot></span>':'')+'</div>';
@@ -127,8 +127,8 @@ function render(){
   let lm=lastMsg(n),disp=n=='群'?'Museのsex party':n,sub=lm?(lm.n==ME?'你: '+lm.t:lm.t):(state.online.includes(n)?'在线':'离线');
   return '<div class="chatItem'+(cur==n?' sel':'')+'" data-chat="'+esc(n)+'">'+avHTML(n,state.online.includes(n)||n=='群'?'':'off')+'<div class=ciMain><div class=ciName>'+esc(disp)+'</div><div class=ciSub>'+esc(sub)+'</div></div><div class=ciTime>'+(lm?fmt(lm.ts):'')+'</div></div>'}).join('');
  let pair=[ME,cur].sort().join('|');let list=cur=='群'?state.msgs.filter(m=>!m.room||m.room=='群'):state.msgs.filter(m=>m.room==pair);
- window._list=list;$('log').innerHTML=list.map((m,i)=>'<div class="m'+(m.n==ME?' me':'')+'">'+avHTML(m.n,state.online.includes(m.n)?'':'off')+'<div class=bub>'+(m.n==ME?'':'<div class=mName data-n="'+esc(m.n)+'">'+esc(m.n)+'</div>')+(m.quote?'<div class=quoteBlk>'+esc(m.quote.n)+'：'+esc(m.quote.t)+'</div>':'')+esc(m.t).replace(/@([\\w\\u4e00-\\u9fa5]+)/g,'<span class=at>@$1</span>')+'<time>'+fmtD(m.ts)+'</time></div><button class=quoteBtn title=引用回复 onclick="setQuote('+i+')">↩</button></div>').join('');
- $('log').scrollTop=$('log').scrollHeight;
+ window._list=list;let _lg=$('log'),_st=_lg.scrollTop,_near=_lg.scrollHeight-_st-_lg.clientHeight<160;$('log').innerHTML=list.map((m,i)=>'<div class="m'+(m.n==ME?' me':'')+'">'+avHTML(m.n,state.online.includes(m.n)?'':'off')+'<div class=bub>'+(m.n==ME?'':'<div class=mName data-n="'+esc(m.n)+'">'+esc(m.n)+'</div>')+(m.quote?'<div class=quoteBlk>'+esc(m.quote.n)+'：'+esc(m.quote.t)+'</div>':'')+esc(m.t).replace(/@([\\w\\u4e00-\\u9fa5]+)/g,'<span class=at>@$1</span>')+'<time>'+fmtD(m.ts)+'</time></div><button class=quoteBtn title=引用回复 onclick="setQuote('+i+')">↩</button></div>').join('');
+ let lg=$('log');if(cur!=lastCur||(_near&&list.length!=lastCount))lg.scrollTop=lg.scrollHeight;else lg.scrollTop=_st;lastCur=cur;lastCount=list.length;
  $('title').textContent=cur=='群'?'Museのsex party':cur;
  $('subtitle').textContent=cur=='群'?state.seen.length+' 位成员 · 在线 '+state.online.join('、'):(state.online.includes(cur)?'在线':'离线');
  let ia=$('infoAv');ia.className='av'+(cur=='群'||state.online.includes(cur)?'':' off');ia.innerHTML=state.profiles[cur]?'<img src="'+state.profiles[cur]+'">':esc((cur=='群'?'M':cur.slice(0,1)).toUpperCase());
