@@ -6,7 +6,7 @@ const page=`<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport
 <style>
 :root{--lw:300px;--rw:320px;--bg:#f0e9e2;--panel:#fff;--panel2:#f7f3ee;--text:#1c1c1e;--muted:#8a8a8e;--line:#e6ddd2;--accent:#b07d4f;--bubble:#fff;--mine:#d9e8c9;--sel:#e9dcc9}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1621;--panel:#17212b;--panel2:#1c2a38;--text:#f5f5f5;--muted:#7f91a4;--line:#242f3d;--accent:#5ea8e8;--bubble:#182533;--mine:#2b5278;--sel:#2b5278}}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}body{margin:0;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
 #app{display:flex;height:100vh}
 #side{width:min(var(--lw),86vw);min-width:200px;max-width:480px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
 #sideTop{display:flex;align-items:center;gap:10px;padding:12px}
