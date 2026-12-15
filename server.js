@@ -35,7 +35,7 @@ header .sp{flex:1}
 .mName{font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;margin-bottom:2px}
 .m time{font-size:11px;color:var(--muted);float:right;margin:8px 0 0 12px}
 .at{color:var(--accent);font-weight:600}
-footer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
+footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44px;align-items:center;justify-content:center;color:var(--text);flex:none}footer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
 #t{flex:1;background:var(--panel2);border:0;border-radius:999px;padding:13px 18px;color:var(--text);outline:none;font-size:15px;min-width:0}
 #atpop{display:none;position:absolute;left:0;bottom:calc(100% + 10px);width:min(320px,86vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #0007;overflow:hidden;z-index:25}
 .atItem{display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer}
@@ -92,9 +92,9 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16p
 <aside id=info>
  <div id=infoHead><div id=infoAv class=av title=点击换头像></div><div id=infoName>Museのsex party</div><div id=infoType>群聊</div></div>
  <div id=infoBtns>
-  <div class=ib><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg>消息</div>
-  <div class=ib><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7ZM10 20a2 2 0 0 0 4 0"/></svg>静音</div>
-  <div class=ib><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx=16 cy=7 r=2.4/><circle cx=10 cy=17 r=2.4/></svg>管理</div>
+  <div class=ib id=ibMsg><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg>消息</div>
+  <div class=ib id=ibMute><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7ZM10 20a2 2 0 0 0 4 0"/></svg>静音</div>
+  <div class=ib id=ibAdmin><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx=16 cy=7 r=2.4/><circle cx=10 cy=17 r=2.4/></svg>管理</div>
  </div>
  <div id=infoRows></div>
  <div class=secTitle id=memTitle>成员</div>
@@ -165,6 +165,10 @@ document.addEventListener('click',e=>{
 $('infoAv').onclick=()=>setProfile(cur);
 function drag(el,varName,fromRight){el.addEventListener('pointerdown',e=>{e.preventDefault();let move=ev=>{let w=fromRight?innerWidth-ev.clientX:ev.clientX;w=Math.max(200,Math.min(480,w));document.documentElement.style.setProperty(varName,w+'px')};let up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up)};addEventListener('pointermove',move);addEventListener('pointerup',up)})}
 drag($('dragL'),'--lw',false);drag($('dragR'),'--rw',true);
+$('ibMsg').onclick=()=>{$('info').classList.remove('open');$('t').focus()};
+let muted=localStorage.muted=='1';function muteLabel(){$('ibMute').lastChild.textContent=muted?'取消静音':'静音'}muteLabel();
+$('ibMute').onclick=()=>{muted=!muted;localStorage.muted=muted?'1':'0';muteLabel()};
+$('ibAdmin').onclick=()=>{let c=prompt('管理 '+cur+'\n1: 换头像\n2: 切换模型','1');if(c=='1')setProfile(cur);else if(c=='2'){let md=prompt('模型名','glm-5-3-flash-uncensored');if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:cur,model:md})})}};
 beat();setInterval(beat,3000);
 </script></html>`;
 function body(req,cb){let b='';req.on('data',c=>b+=c);req.on('end',()=>{try{cb(JSON.parse(b))}catch(e){cb({})}})}
