@@ -30,8 +30,10 @@ header .sp{flex:1}
 #log{flex:1;overflow-y:auto;padding:18px 22px}
 .m{display:flex;gap:10px;margin:12px 0;align-items:flex-end}
 .m .av{width:36px;height:36px;font-size:15px;cursor:pointer}
+.quoteBtn{align-self:center;width:30px;height:30px;border-radius:50%;border:0;background:var(--panel2);color:var(--muted);cursor:pointer;font-size:15px;flex:none}.quoteBtn:hover{color:var(--accent)}.quoteBlk{border-left:3px solid var(--accent);padding:4px 8px;margin-bottom:6px;background:#0002;border-radius:6px;font-size:13px;color:var(--muted)}#quoteBar{display:none;align-items:center;gap:8px;padding:8px 14px;background:var(--panel);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}#quoteBar button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
 .bub{background:var(--bubble);border-radius:16px 16px 16px 5px;padding:9px 13px;max-width:min(640px,78%);box-shadow:0 1px 3px #0002;line-height:1.55;word-break:break-word;white-space:pre-wrap}
-.m.me{flex-direction:row-reverse}.m.me .bub{background:var(--mine);border-radius:16px 16px 5px 16px}
+.m.me{flex-direction:row-reverse}.m.me .quoteBtn{align-self:center;width:30px;height:30px;border-radius:50%;border:0;background:var(--panel2);color:var(--muted);cursor:pointer;font-size:15px;flex:none}.quoteBtn:hover{color:var(--accent)}.quoteBlk{border-left:3px solid var(--accent);padding:4px 8px;margin-bottom:6px;background:#0002;border-radius:6px;font-size:13px;color:var(--muted)}#quoteBar{display:none;align-items:center;gap:8px;padding:8px 14px;background:var(--panel);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}#quoteBar button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.bub{background:var(--mine);border-radius:16px 16px 5px 16px}
 .mName{font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;margin-bottom:2px}
 .m time{font-size:11px;color:var(--muted);float:right;margin:8px 0 0 12px}
 .at{color:var(--accent);font-weight:600}
@@ -83,6 +85,7 @@ header .sp{flex:1}
   <button class=iconBtn id=infoToggle onclick="toggleInfo()"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><rect x=4 y=4 width=16 height=16 rx=3/><path d="M15 4v16"/></svg></button>
  </header>
  <div id=log></div>
+ <div id=quoteBar></div>
  <footer>
   <button class=iconBtn title=聊天记录 onclick="openHist()"><span class=clockIcon></span></button>
   <div style="position:relative;flex:1;display:flex;min-width:0"><div id=atpop></div><input id=t placeholder="输入消息，必 @ 对方" autocomplete=off onkeydown="if(event.key=='Enter')send()"></div>
@@ -111,7 +114,7 @@ header .sp{flex:1}
 </div>
 <script>
 const ME=localStorage.n||'Su';localStorage.n=ME;
-let cur='群',state={msgs:[],online:[],seen:[],profiles:{}};
+let cur='群',quote=null,state={msgs:[],online:[],seen:[],profiles:{}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const avHTML=(n,cls='')=>'<div class="av '+cls+'" data-n="'+esc(n)+'">'+(state.profiles[n]?'<img src="'+state.profiles[n]+'">':esc((n=='群'?'M':n.slice(0,1)).toUpperCase()))+(state.online.includes(n)?'<span class=dot></span>':'')+'</div>';
@@ -124,7 +127,7 @@ function render(){
   let lm=lastMsg(n),disp=n=='群'?'Museのsex party':n,sub=lm?(lm.n==ME?'你: '+lm.t:lm.t):(state.online.includes(n)?'在线':'离线');
   return '<div class="chatItem'+(cur==n?' sel':'')+'" data-chat="'+esc(n)+'">'+avHTML(n,state.online.includes(n)||n=='群'?'':'off')+'<div class=ciMain><div class=ciName>'+esc(disp)+'</div><div class=ciSub>'+esc(sub)+'</div></div><div class=ciTime>'+(lm?fmt(lm.ts):'')+'</div></div>'}).join('');
  let pair=[ME,cur].sort().join('|');let list=cur=='群'?state.msgs.filter(m=>!m.room||m.room=='群'):state.msgs.filter(m=>m.room==pair);
- $('log').innerHTML=list.map(m=>'<div class="m'+(m.n==ME?' me':'')+'">'+avHTML(m.n,state.online.includes(m.n)?'':'off')+'<div class=bub>'+(m.n==ME?'':'<div class=mName data-n="'+esc(m.n)+'">'+esc(m.n)+'</div>')+esc(m.t).replace(/@([\\w\\u4e00-\\u9fa5]+)/g,'<span class=at>@$1</span>')+'<time>'+fmtD(m.ts)+'</time></div></div>').join('');
+ window._list=list;$('log').innerHTML=list.map((m,i)=>'<div class="m'+(m.n==ME?' me':'')+'">'+avHTML(m.n,state.online.includes(m.n)?'':'off')+'<div class=bub>'+(m.n==ME?'':'<div class=mName data-n="'+esc(m.n)+'">'+esc(m.n)+'</div>')+(m.quote?'<div class=quoteBlk>'+esc(m.quote.n)+'：'+esc(m.quote.t)+'</div>':'')+esc(m.t).replace(/@([\\w\\u4e00-\\u9fa5]+)/g,'<span class=at>@$1</span>')+'<time>'+fmtD(m.ts)+'</time></div><button class=quoteBtn title=引用回复 onclick="setQuote('+i+')">↩</button></div>').join('');
  $('log').scrollTop=$('log').scrollHeight;
  $('title').textContent=cur=='群'?'Museのsex party':cur;
  $('subtitle').textContent=cur=='群'?state.seen.length+' 位成员 · 在线 '+state.online.join('、'):(state.online.includes(cur)?'在线':'离线');
@@ -152,7 +155,9 @@ $('atpop').addEventListener('click',e=>{let it=e.target.closest('[data-at]');if(
 document.addEventListener('click',e=>{if(!e.target.closest('#atpop')&&e.target.id!='t')$('atpop').style.display='none'});
 async function load(){try{state=await(await fetch('/api/state?me='+encodeURIComponent(ME))).json();render()}catch(e){}}
 async function beat(){try{await fetch('/api/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME})})}catch(e){}load()}
-async function send(){let v=$('t').value.trim();if(!v)return;if(cur!='群'&&!v.includes('@'+cur))v='@'+cur+' '+v;await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME,t:v,room:cur=='群'?'群':[ME,cur].sort().join('|')})});$('t').value='';load()}
+function setQuote(i){let m=window._list[i];quote={n:m.n,t:m.t.slice(0,120)};let b=$('quoteBar');b.style.display='flex';b.innerHTML='<span>引用 '+esc(m.n)+'：'+esc(quote.t)+'</span><button onclick="clearQuote()">×</button>';$('t').focus()}
+function clearQuote(){quote=null;$('quoteBar').style.display='none'}
+async function send(){let v=$('t').value.trim();if(!v)return;if(cur!='群'&&!v.includes('@'+cur))v='@'+cur+' '+v;await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ME,t:v,room:cur=='群'?'群':[ME,cur].sort().join('|'),quote:quote||undefined})});$('t').value='';clearQuote();load()}
 function at(n){$('t').value+='@'+n+' ';$('t').focus()}
 function sheet(title,opts){let sh=$('sheet');sh.innerHTML='<h3>'+esc(title)+'</h3>'+opts.map((o,i)=>'<div class=sheetOpt data-i="'+i+'">'+esc(o.label)+'</div>').join('')+'<div class=btns><button id=sheetCancel>取消</button></div>';sh.style.display='block';sh.querySelectorAll('.sheetOpt').forEach(el=>el.onclick=()=>{sh.style.display='none';opts[+el.dataset.i].fn()});$('sheetCancel').onclick=()=>sh.style.display='none'}
 function modelSheet(n){let sh=$('sheet');sh.innerHTML='<h3>切换模型 · '+esc(n)+'</h3><input id=modelIn value="glm-5-3-flash-uncensored"><div class=btns><button id=sheetCancel>取消</button><button id=sheetOk>确定</button></div>';sh.style.display='block';$('modelIn').focus();$('modelIn').select();$('sheetCancel').onclick=()=>sh.style.display='none';$('sheetOk').onclick=()=>{let md=$('modelIn').value.trim();sh.style.display='none';if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:n,model:md})})}}
