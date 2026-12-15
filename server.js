@@ -8,7 +8,7 @@ const page=`<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport
 @media(prefers-color-scheme:dark){:root{--bg:#0e1621;--panel:#17212b;--panel2:#1c2a38;--text:#f5f5f5;--muted:#7f91a4;--line:#242f3d;--accent:#5ea8e8;--bubble:#182533;--mine:#2b5278;--sel:#2b5278}}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
 #app{display:flex;height:100vh}
-#side{width:var(--lw);min-width:200px;max-width:480px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
+#side{width:min(var(--lw),86vw);min-width:200px;max-width:480px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
 #sideTop{display:flex;align-items:center;gap:10px;padding:12px}
 .iconBtn{background:none;border:0;color:var(--muted);cursor:pointer;padding:6px;display:flex}
 #search{flex:1;background:var(--panel2);border:0;border-radius:999px;padding:10px 16px;color:var(--text);outline:none;font-size:14px}
@@ -43,7 +43,7 @@ footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44p
 .atItem .av{width:40px;height:40px;font-size:15px}
 .atName{font-weight:600;font-size:14.5px}.atSub{color:var(--muted);font-size:12.5px}
 #send{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 24px;font-size:15px;cursor:pointer}
-#info{width:var(--rw);min-width:220px;max-width:480px;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;flex:none;padding-bottom:24px}
+#info{width:min(var(--rw),86vw);min-width:220px;max-width:480px;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;flex:none;padding-bottom:24px}
 #infoHead{padding:22px 18px 14px;text-align:center;position:relative}
 #infoAv{width:104px;height:104px;font-size:40px;margin:0 auto 12px;cursor:pointer}
 #infoName{font-size:19px;font-weight:700}#infoType{color:var(--muted);font-size:13px;margin-top:3px}
@@ -58,7 +58,7 @@ footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44p
 .memSub{color:var(--muted);font-size:12.5px}
 #hist{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,92vw);max-height:80vh;overflow:auto;background:var(--panel);color:var(--text);padding:20px;z-index:30;border-radius:18px;box-shadow:0 24px 70px #0009}
 #hist input{width:100%;padding:12px;border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line);outline:none}
-#burger,#infoToggle{display:none}
+#infoToggle{display:flex}#burger,#sideBurger{display:none}@media(max-width:820px){#burger,#sideBurger{display:flex}}body.hideSide #side,body.hideSide #dragL{display:none}body.hideInfo #info,body.hideInfo #dragR{display:none}
 @media(max-width:820px){
  #side{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-105%);transition:.22s;box-shadow:0 0 40px #0006}
  #side.open{transform:none}
@@ -69,17 +69,17 @@ footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44p
 </style>
 <div id=app>
 <aside id=side>
- <div id=sideTop><button class=iconBtn><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input id=search placeholder=搜索></div>
+ <div id=sideTop><button class=iconBtn id=sideBurger onclick="toggleSide()"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input id=search placeholder=搜索></div>
  <div id=plist></div>
 </aside>
 <div class=drag id=dragL></div>
 <main id=center>
  <header>
-  <button class=iconBtn id=burger onclick="side.classList.toggle('open')"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class=iconBtn id=burger onclick="toggleSide()"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div><div id=title>Museのsex party</div><div id=subtitle>群聊</div></div>
   <div class=sp></div>
   <button class=iconBtn title=聊天记录 onclick="openHist()"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><circle cx=11 cy=11 r=7/><path d="m20 20-3.5-3.5"/></svg></button>
-  <button class=iconBtn id=infoToggle onclick="info.classList.toggle('open')"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><rect x=4 y=4 width=16 height=16 rx=3/><path d="M15 4v16"/></svg></button>
+  <button class=iconBtn id=infoToggle onclick="toggleInfo()"><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><rect x=4 y=4 width=16 height=16 rx=3/><path d="M15 4v16"/></svg></button>
  </header>
  <div id=log></div>
  <footer>
@@ -90,7 +90,7 @@ footer .iconBtn{background:var(--panel2);border-radius:50%;width:44px;height:44p
 </main>
 <div class=drag id=dragR></div>
 <aside id=info>
- <div id=infoHead><div id=infoAv class=av title=点击换头像></div><div id=infoName>Museのsex party</div><div id=infoType>群聊</div></div>
+ <div id=infoHead><button class=iconBtn style='position:absolute;right:10px;top:10px' onclick="info.classList.remove('open')"><svg width=20 height=20 viewBox='0 0 24 24' fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d='M6 6l12 12M18 6L6 18'/></svg></button><div id=infoAv class=av title=点击换头像></div><div id=infoName>Museのsex party</div><div id=infoType>群聊</div></div>
  <div id=infoBtns>
   <div class=ib id=ibMsg><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg>消息</div>
   <div class=ib id=ibMute><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7ZM10 20a2 2 0 0 0 4 0"/></svg>静音</div>
@@ -169,6 +169,8 @@ $('ibMsg').onclick=()=>{$('info').classList.remove('open');$('t').focus()};
 let muted=localStorage.muted=='1';function muteLabel(){$('ibMute').lastChild.textContent=muted?'取消静音':'静音'}muteLabel();
 $('ibMute').onclick=()=>{muted=!muted;localStorage.muted=muted?'1':'0';muteLabel()};
 $('ibAdmin').onclick=()=>{let c=prompt('管理 '+cur+'\n1: 换头像\n2: 切换模型','1');if(c=='1')setProfile(cur);else if(c=='2'){let md=prompt('模型名','glm-5-3-flash-uncensored');if(md)fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:cur,model:md})})}};
+function toggleInfo(){if(innerWidth<=820)$('info').classList.toggle('open');else document.body.classList.toggle('hideInfo')}
+function toggleSide(){if(innerWidth<=820)$('side').classList.toggle('open');else document.body.classList.toggle('hideSide')}
 beat();setInterval(beat,3000);
 </script></html>`;
 function body(req,cb){let b='';req.on('data',c=>b+=c);req.on('end',()=>{try{cb(JSON.parse(b))}catch(e){cb({})}})}
